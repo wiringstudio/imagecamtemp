@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090b">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <title>Generator Frame Timestamp Foto</title>
+  <style>
+    /* =========================================
+       RESET & VARIABEL TEMA (DARK BENTO UI)
+       ========================================= */
+    :root {
+      --bg-app: #09090b;
+      --bg-card: #141417;
+      --bg-card-hover: #1a1a1f;
+      --bg-input: #0e0e11;
+      --border-subtle: #27272a;
+      --border-focus: #f5c518;
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --accent: #f5c518;
+      --accent-hover: #e5b710;
+      --accent-text: #09090b;
+      --danger: #ef4444;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-app);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #52525b;
+    }
+
+    /* =========================================
+       HEADER RINGKAS
+       ========================================= */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background-color: rgba(20, 20, 23, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--accent), #d97706);
+      display: grid;
+      place-items: center;
+      color: var(--accent-text);
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 2px 10px rgba(245, 197, 24, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* =========================================
+       LAYOUT UTAMA (2 KOLOM DESKTOP)
+       ========================================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 16px;
+      padding: 16px;
+      flex: 1;
+      max-width: 1800px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .preview-panel {
+        order: -1;
+        position: static !important;
+      }
+    }
+
+    /* =========================================
+       PANEL KONTROL (BENTO CARDS)
+       ========================================= */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    @media (max-width: 1024px) {
+      .controls-panel {
+        max-height: none;
+        overflow-y: visible;
+        padding-right: 0;
+      }
+    }
+
+    .bento-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.2s ease;
+    }
+
+    .bento-card:hover {
+      border-color: #3f3f46;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+    }
+
+    .card-title .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background-color: var(--accent);
+    }
+
+    /* Grid Helper dalam kartu */
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .val-badge {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.72rem;
+    }
+
+    /* Input, Select, Textarea */
+    input[type="text"],
+    input[type="datetime-local"],
+    select,
+    textarea {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="datetime-local"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px rgba(245, 197, 24, 0.15);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+      line-height: 1.4;
+    }
+
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      width: 100%;
+      height: 36px;
+      background: var(--bg-input);
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: none;
+      border-radius: 6px;
+    }
+
+    /* Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #27272a;
+      border-radius: 99px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid var(--bg-card);
+      box-shadow: 0 0 6px rgba(0,0,0,0.5);
+      transition: transform 0.1s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Toggle Switch */
+    .switch-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      color: var(--text-main);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #27272a;
+      border-radius: 99px;
+      transition: 0.2s;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #d4d4d8;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--accent);
+    }
+
+    .switch input:checked + .slider:before {
+      transform: translateX(16px);
+      background-color: var(--accent-text);
+    }
+
+    /* Dropzone Upload */
+    .dropzone {
+      border: 1.5px dashed #3f3f46;
+      background-color: var(--bg-input);
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background-color: rgba(245, 197, 24, 0.06);
+    }
+
+    .dropzone-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .dropzone-sub {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Tombol */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background-color: #1f1f23;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background-color: #27272a;
+      border-color: #52525b;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.74rem;
+    }
+
+    .btn-danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.3);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    /* Pilihan Bentuk Frame (Aspect Ratio Pills) */
+    .ratio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .ratio-btn {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .ratio-btn span {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      font-weight: 400;
+    }
+
+    .ratio-btn:hover {
+      border-color: #52525b;
+      color: var(--text-main);
+    }
+
+    .ratio-btn.active {
+      border-color: var(--accent);
+      background-color: rgba(245, 197, 24, 0.1);
+      color: var(--accent);
+    }
+
+    .ratio-btn.active span {
+      color: #e5b710;
+    }
+
+    /* Segmented button (Fit/Cover) */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .segmented button {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .segmented button.active {
+      background: #27272a;
+      color: var(--text-main);
+    }
+
+    /* =========================================
+       PANEL PRATINJAU KANVAS
+       ========================================= */
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: sticky;
+      top: 78px;
+      height: fit-content;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+    }
+
+    .preview-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .badge-dim {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .export-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .quality-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      min-width: 150px;
+    }
+
+    .canvas-stage {
+      background-color: #0e0e11;
+      background-image:
+        linear-gradient(45deg, #16161a 25%, transparent 25%),
+        linear-gradient(-45deg, #16161a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #16161a 75%),
+        linear-gradient(-45deg, transparent 75%, #16161a 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 460px;
+      max-height: calc(100vh - 180px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (max-width: 1024px) {
+      .canvas-stage {
+        min-height: 300px;
+        max-height: 65vh;
+      }
+    }
+
+    #previewCanvas {
+      max-width: 100%;
+      max-height: calc(100vh - 216px);
+      width: auto;
+      height: auto;
+      border-radius: 6px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #previewCanvas:active {
+      cursor: grabbing;
+    }
+
+    .drag-hint {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(9, 9, 11, 0.78);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      padding: 4px 12px;
+      border-radius: 99px;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Toast Notifikasi */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #18181b;
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.8rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    .divider {
+      height: 1px;
+      background-color: var(--border-subtle);
+      margin: 2px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">T</div>
+      <div>
+        <h1>Generator Frame Timestamp</h1>
+        <p>Buat bingkai foto ala Timemark & ekspor JPG resolusi tinggi</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-sm btn-danger" id="btnReset">Reset Default</button>
+    </div>
+  </header>
+
+  <!-- Workspace 2 Kolom -->
+  <main class="workspace">
+
+    <!-- KOLOM KIRI: PANEL KONTROL -->
+    <aside class="controls-panel">
+
+      <!-- 1. UPLOAD FOTO MANUAL -->
+      <section class="bento-card">
+        <div class="card-header">
+          <div class="card-title"><span class="dot"></span>1. Foto & Latar Belakang</div>
+          <button type="button" class="btn btn-sm" id="btnClearPhoto" style="display:none;">Hapus Foto</button>
+        </div>
+
+        <div class="dropzone" id="photoDropzone">
+          <input type="file" id="photoInput" class="hidden-input" accept="image/jpeg,image/png,image/webp">
+          <div class="dropzone-title" id="dropzoneText">Klik atau seret foto ke sini</div>
+          <div class="dropzone-sub">Mendukung JPG, PNG, WebP</div>
+        </div>
+
+        <label class="switch-wrap">
+          <span>Mode Latar Abu-Abu (Template Photoshop)</span>
+          <span class="switch">
+            <input type="checkbox" id="toggleGrayBg" checked>
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <div class="row-2" id="photoControls">
+          <div class="field">
+            <label>Mode Pas</label>
+            <div class="segmented">
+              <button type="button" id="btnFitCover" class="active">Cover</button>
+              <button type="button" id="btnFitContain">Fit</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Zoom <span class="val-badge" id="valZoom">100%</span></label>
+            <input type="range" id="rangeZoom" min="50" max="300" value="100">
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-sm" id="btnCenterPhoto">Posisikan Foto ke Tengah</button>
+      </section>
+
+      <!-- 2. PENGATURAN BENTUK FRAME -->
+      <section class="bento-card">
+        <div class="card-header">
+          <div class="card-title"><span class="dot"></span>2. Bentuk Frame (Rasio Aspek)</div>
+        </div>
+        <div class="ratio-grid" id="ratioGrid">
+          <button type="button" class="ratio-btn active" data-ratio="4:3">Landscape 4:3<span>1600×1200</span></button>
+          <button type="button" class="ratio-btn" data-ratio="16:9">Landscape 16:9<span>1920×1080</span></button>
+          <button type="button" class="ratio-btn" data-ratio="3:4">Portrait 3:4<span>1200×1600</span></button>
+          <button type="button" class="ratio-btn" data-ratio="9:16">Portrait 9:16<span>1080×1920</span></button>
+          <button type="button" class="ratio-btn" data-ratio="1:1">Kotak 1:1<span>1200×1200</span></button>
+          <button type="button" class="ratio-btn" data-ratio="original">Ikuti Asli<span>Sesuai Foto</span></button>
+        </div>
+      </section>
+
+      <!-- 3. PENGATURAN LOGO LEMBAGA -->
+      <section class="bento-card">
+        <div class="card-header">
+          <div class="card-title"><span class="dot"></span>3. Logo Lembaga</div>
+          <label class="switch">
+            <input type="checkbox" id="toggleLogo" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="row-2">
+          <button type="button" class="btn btn-sm" id="btnUploadLogo">Upload Logo</button>
+          <button type="button" class="btn btn-sm" id="btnRemoveLogo">Hapus Logo</button>
+          <input type="file" id="logoInput" class="hidden-input" accept="image/png,image/jpeg,image/webp">
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Bentuk Bingkai</label>
+            <select id="logoShape">
+              <option value="circle-white">Lingkaran Putih (Stempel)</option>
+              <option value="transparent">Asli Transparan</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Ukuran Logo <span class="val-badge" id="valLogoSize">100%</span></label>
+            <input type="range" id="rangeLogoSize" min="50" max="160" value="100">
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. WAKTU, TANGGAL & LOKASI -->
+      <section class="bento-card">
+        <div class="card-header">
+          <div class="card-title"><span class="dot"></span>4. Waktu, Tanggal & Lokasi</div>
+          <button type="button" class="btn btn-sm" id="btnNowTime">Waktu Sekarang</button>
+        </div>
+
+        <div class="field">
+          <label>Pilih Tanggal & Jam (Otomatis ID)</label>
+          <input type="datetime-local" id="inputDateTime">
+        </div>
+
+        <div class="field">
+          <label class="switch-wrap">
+            <span>Gunakan Teks Tanggal Manual</span>
+            <span class="switch">
+              <input type="checkbox" id="toggleCustomDate">
+              <span class="slider"></span>
+            </span>
+          </label>
+          <input type="text" id="inputCustomDate" placeholder="Jumat, 18 Desember 2026 10:26" disabled>
+        </div>
+
+        <div class="field">
+          <label>Teks Lokasi (Multi-baris)</label>
+          <textarea id="inputLocation">Tongke-Tongke, Kec. Sinjai Tim.,
+Kabupaten Sinjai, Sulawesi Selatan</textarea>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- FITUR BARU: TITIK KOORDINAT MANUAL -->
+        <label class="switch-wrap">
+          <span>Tampilkan Titik Koordinat</span>
+          <span class="switch">
+            <input type="checkbox" id="toggleCoords" checked>
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Latitude</label>
+            <input type="text" id="inputLat" value="-5.134567" placeholder="-5.134567">
+          </div>
+          <div class="field">
+            <label>Longitude</label>
+            <input type="text" id="inputLng" value="120.268123" placeholder="120.268123">
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Format Koordinat</label>
+            <select id="coordFormat">
+              <option value="decimal">Desimal (-5.134567, 120.268123)</option>
+              <option value="dms">DMS (5°08'04.4"S 120°16'05.2"E)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Awalan Label</label>
+            <select id="coordPrefix">
+              <option value="pin">Ikon Pin (📍)</option>
+              <option value="label">Teks "Koordinat: "</option>
+              <option value="none">Tanpa Awalan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <button type="button" class="btn btn-sm" id="btnToggleFormat">Ubah ke DMS / Desimal</button>
+          <button type="button" class="btn btn-sm" id="btnGetGPS">Ambil GPS Browser</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Gaya Teks & Garis Aksen -->
+        <label class="switch-wrap">
+          <span>Garis Aksen Vertikal</span>
+          <span class="switch">
+            <input type="checkbox" id="toggleAccentBar" checked>
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Warna Aksen</label>
+            <input type="color" id="accentColor" value="#F5C518">
+          </div>
+          <div class="field">
+            <label>Ukuran Teks <span class="val-badge" id="valTextSize">100%</span></label>
+            <input type="range" id="rangeTextSize" min="60" max="150" value="100">
+          </div>
+        </div>
+
+        <label class="switch-wrap">
+          <span>Bayangan Teks (Shadow)</span>
+          <span class="switch">
+            <input type="checkbox" id="toggleTextShadow" checked>
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <div class="divider"></div>
+
+        <!-- Watermark Kanan Atas -->
+        <label class="switch-wrap">
+          <span>Watermark Kanan Atas</span>
+          <span class="switch">
+            <input type="checkbox" id="toggleTopWatermark" checked>
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Judul Watermark</label>
+            <input type="text" id="inputWmTitle" value="Timemark">
+          </div>
+          <div class="field">
+            <label>Subjudul Watermark</label>
+            <input type="text" id="inputWmSub" value="Foto 100% akurat">
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Sisi Kanan Vertikal -->
+        <label class="switch-wrap">
+          <span>Watermark Vertikal Kanan</span>
+          <span class="switch">
+            <input type="checkbox" id="toggleSideWatermark" checked>
+            <span class="slider"></span>
+          </span>
+        </label>
+        <div class="field">
+          <label>Kode Verifikasi</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="inputVerifyCode" value="KPN4WPYUHNUMCH">
+            <button type="button" class="btn btn-sm" id="btnRandomCode" style="white-space:nowrap;">Acak Kode</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Teks Verifikasi</label>
+          <input type="text" id="inputVerifyText" value="Timemark Verified">
+        </div>
+
+        <div class="divider"></div>
+
+        <label class="switch-wrap">
+          <span>Sudut Bingkai Tipis ("L")</span>
+          <span class="switch">
+            <input type="checkbox" id="toggleCornerFrame" checked>
+            <span class="slider"></span>
+          </span>
+        </label>
+      </section>
+
+    </aside>
+
+    <!-- KOLOM KANAN: PRATINJAU & EKSPOR -->
+    <section class="preview-panel">
+      <div class="preview-toolbar">
+        <div class="preview-meta">
+          <span>Dimensi Output:</span>
+          <span class="badge-dim" id="dimInfo">1600 × 1200 px</span>
+        </div>
+
+        <div class="export-group">
+          <div class="quality-box">
+            <span>JPG <strong id="valQuality" style="color:var(--accent);">92%</strong></span>
+            <input type="range" id="rangeQuality" min="60" max="100" value="92">
+          </div>
+          <button type="button" class="btn btn-primary" id="btnDownload">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download JPG
+          </button>
+        </div>
+      </div>
+
+      <div class="canvas-stage">
+        <canvas id="previewCanvas" width="1600" height="1200"></canvas>
+        <div class="drag-hint" id="dragHint">Mode Template Abu-Abu (Siap Edit)</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================
+         1. STATE & KONFIGURASI DEFAULT
+         ========================================= */
+      const PRESETS = {
+        "4:3": { w: 1600, h: 1200 },
+        "16:9": { w: 1920, h: 1080 },
+        "3:4": { w: 1200, h: 1600 },
+        "9:16": { w: 1080, h: 1920 },
+        "1:1": { w: 1200, h: 1200 }
+      };
+
+      const HARI_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      const BULAN_ID = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+
+      const DEFAULT_LOCATION = "Tongke-Tongke, Kec. Sinjai Tim.,\nKabupaten Sinjai, Sulawesi Selatan";
+
+      const state = {
+        photoImg: null,
+        grayBg: true,
+        fitMode: "cover", // "cover" | "contain"
+        zoom: 1,
+        offsetX: 0,
+        offsetY: 0,
+
+        ratio: "4:3",
+        canvasW: 1600,
+        canvasH: 1200,
+
+        logoImg: null,
+        showLogo: true,
+        logoShape: "circle-white", // "circle-white" | "transparent"
+        logoSize: 1,
+
+        dateTimeValue: "2026-12-18T10:26",
+        useCustomDate: false,
+        customDateText: "Jumat, 18 Desember 2026 10:26",
+        locationText: DEFAULT_LOCATION,
+        showCoords: true,
+        lat: "-5.134567",
+        lng: "120.268123",
+        coordFormat: "decimal", // "decimal" | "dms"
+        coordPrefix: "pin",     // "pin" | "label" | "none"
+        showAccentBar: true,
+        accentColor: "#F5C518",
+        textSize: 1,
+        textShadow: true,
+
+        showTopWm: true,
+        wmTitle: "Timemark",
+        wmSub: "Foto 100% akurat",
+
+        showSideWm: true,
+        verifyCode: "KPN4WPYUHNUMCH",
+        verifyText: "Timemark Verified",
+
+        showCornerFrame: true,
+        jpgQuality: 0.92
+      };
+
+      /* =========================================
+         2. REFERENSI ELEMEN DOM
+         ========================================= */
+      const canvas = document.getElementById("previewCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const el = {
+        photoDropzone: document.getElementById("photoDropzone"),
+        photoInput: document.getElementById("photoInput"),
+        dropzoneText: document.getElementById("dropzoneText"),
+        btnClearPhoto: document.getElementById("btnClearPhoto"),
+        toggleGrayBg: document.getElementById("toggleGrayBg"),
+        btnFitCover: document.getElementById("btnFitCover"),
+        btnFitContain: document.getElementById("btnFitContain"),
+        rangeZoom: document.getElementById("rangeZoom"),
+        valZoom: document.getElementById("valZoom"),
+        btnCenterPhoto: document.getElementById("btnCenterPhoto"),
+
+        ratioGrid: document.getElementById("ratioGrid"),
+
+        toggleLogo: document.getElementById("toggleLogo"),
+        btnUploadLogo: document.getElementById("btnUploadLogo"),
+        btnRemoveLogo: document.getElementById("btnRemoveLogo"),
+        logoInput: document.getElementById("logoInput"),
+        logoShape: document.getElementById("logoShape"),
+        rangeLogoSize: document.getElementById("rangeLogoSize"),
+        valLogoSize: document.getElementById("valLogoSize"),
+
+        inputDateTime: document.getElementById("inputDateTime"),
+        btnNowTime: document.getElementById("btnNowTime"),
+        toggleCustomDate: document.getElementById("toggleCustomDate"),
+        inputCustomDate: document.getElementById("inputCustomDate"),
+        inputLocation: document.getElementById("inputLocation"),
+        toggleCoords: document.getElementById("toggleCoords"),
+        inputLat: document.getElementById("inputLat"),
+        inputLng: document.getElementById("inputLng"),
+        coordFormat: document.getElementById("coordFormat"),
+        coordPrefix: document.getElementById("coordPrefix"),
+        btnToggleFormat: document.getElementById("btnToggleFormat"),
+        btnGetGPS: document.getElementById("btnGetGPS"),
+        toggleAccentBar: document.getElementById("toggleAccentBar"),
+        accentColor: document.getElementById("accentColor"),
+        rangeTextSize: document.getElementById("rangeTextSize"),
+        valTextSize: document.getElementById("valTextSize"),
+        toggleTextShadow: document.getElementById("toggleTextShadow"),
+
+        toggleTopWatermark: document.getElementById("toggleTopWatermark"),
+        inputWmTitle: document.getElementById("inputWmTitle"),
+        inputWmSub: document.getElementById("inputWmSub"),
+        toggleSideWatermark: document.getElementById("toggleSideWatermark"),
+        inputVerifyCode: document.getElementById("inputVerifyCode"),
+        btnRandomCode: document.getElementById("btnRandomCode"),
+        inputVerifyText: document.getElementById("inputVerifyText"),
+        toggleCornerFrame: document.getElementById("toggleCornerFrame"),
+
+        dimInfo: document.getElementById("dimInfo"),
+        dragHint: document.getElementById("dragHint"),
+        rangeQuality: document.getElementById("rangeQuality"),
+        valQuality: document.getElementById("valQuality"),
+        btnDownload: document.getElementById("btnDownload"),
+        btnReset: document.getElementById("btnReset"),
+        toast: document.getElementById("toast")
+      };
+
+      /* =========================================
+         3. UTILITAS
+         ========================================= */
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2600);
+      }
+
+      function formatTanggalID(dateTimeLocalStr) {
+        if (!dateTimeLocalStr) return "";
+        const d = new Date(dateTimeLocalStr);
+        if (isNaN(d.getTime())) return dateTimeLocalStr;
+        const hari = HARI_ID[d.getDay()];
+        const tgl = d.getDate();
+        const bulan = BULAN_ID[d.getMonth()];
+        const tahun = d.getFullYear();
+        const jam = String(d.getHours()).padStart(2, "0");
+        const menit = String(d.getMinutes()).padStart(2, "0");
+        return `${hari}, ${tgl} ${bulan} ${tahun} ${jam}:${menit}`;
+      }
+
+      function generateVerifyCode(len = 14) {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let out = "";
+        for (let i = 0; i < len; i++) {
+          out += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return out;
+      }
+
+      function decimalToDMS(deg, isLat) {
+        const num = parseFloat(String(deg).replace(",", "."));
+        if (isNaN(num)) return "";
+        const dir = isLat ? (num >= 0 ? "N" : "S") : (num >= 0 ? "E" : "W");
+        const abs = Math.abs(num);
+        const d = Math.floor(abs);
+        const minFloat = (abs - d) * 60;
+        const m = Math.floor(minFloat);
+        const s = ((minFloat - m) * 60).toFixed(1);
+        return `${d}°${String(m).padStart(2, "0")}'${String(s).padStart(4, "0")}"${dir}`;
+      }
+
+      function getFormattedCoordText() {
+        const rawLat = state.lat.trim();
+        const rawLng = state.lng.trim();
+        if (!rawLat && !rawLng) return "";
+
+        let coordBody = "";
+        if (state.coordFormat === "dms") {
+          const dmsLat = decimalToDMS(rawLat, true);
+          const dmsLng = decimalToDMS(rawLng, false);
+          if (dmsLat && dmsLng) {
+            coordBody = `${dmsLat} ${dmsLng}`;
+          } else {
+            coordBody = [rawLat, rawLng].filter(Boolean).join(" ");
+          }
+        } else {
+          coordBody = [rawLat, rawLng].filter(Boolean).join(", ");
+        }
+
+        if (state.coordPrefix === "label") {
+          return `Koordinat: ${coordBody}`;
+        }
+        return coordBody;
+      }
+
+      function updateCanvasDimensions() {
+        if (state.ratio === "original" && state.photoImg) {
+          // Batasi sisi terpanjang max 1920px agar performa tetap ringan & tajam
+          const maxSide = 1920;
+          let w = state.photoImg.naturalWidth;
+          let h = state.photoImg.naturalHeight;
+          const scale = Math.min(1, maxSide / Math.max(w, h));
+          state.canvasW = Math.round(w * scale);
+          state.canvasH = Math.round(h * scale);
+        } else if (PRESETS[state.ratio]) {
+          state.canvasW = PRESETS[state.ratio].w;
+          state.canvasH = PRESETS[state.ratio].h;
+        } else {
+          state.canvasW = 1600;
+          state.canvasH = 1200;
+        }
+        canvas.width = state.canvasW;
+        canvas.height = state.canvasH;
+        el.dimInfo.textContent = `${state.canvasW} × ${state.canvasH} px`;
+      }
+
+      function readImageFile(file, callback) {
+        if (!file || !file.type.startsWith("image/")) {
+          showToast("Format file tidak didukung. Pilih gambar JPG/PNG/WebP.");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => callback(img);
+          img.onerror = () => showToast("Gagal memuat gambar.");
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* =========================================
+         4. FUNGSI RENDER KANVAS UTAMA
+         ========================================= */
+      function render() {
+        const W = state.canvasW;
+        const H = state.canvasH;
+        // Skala dasar agar elemen proporsional di semua rasio (4:3, 9:16, 1:1, dll)
+        const minSide = Math.min(W, H);
+        const unit = minSide / 1200;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // 1. LATAR BELAKANG
+        if (state.grayBg || !state.photoImg) {
+          ctx.fillStyle = "#808080";
+          ctx.fillRect(0, 0, W, H);
+        } else {
+          ctx.fillStyle = "#18181b";
+          ctx.fillRect(0, 0, W, H);
+          drawPhoto(W, H);
+        }
+
+        // Update hint interaksi drag
+        if (state.grayBg || !state.photoImg) {
+          el.dragHint.textContent = "Mode Template Abu-Abu (Siap Edit di Photoshop)";
+        } else {
+          el.dragHint.textContent = "Seret (drag) langsung di kanvas untuk geser posisi foto";
+        }
+
+        // 2. SUDUT BINGKAI TIPIS ("L")
+        if (state.showCornerFrame) {
+          drawCornerFrames(W, H, unit);
+        }
+
+        // 3. WATERMARK KANAN ATAS
+        if (state.showTopWm) {
+          drawTopWatermark(W, H, unit);
+        }
+
+        // 4. WATERMARK VERTIKAL SISI KANAN
+        if (state.showSideWm) {
+          drawSideWatermark(W, H, unit);
+        }
+
+        // 5. LOGO LEMBAGA & BLOK TEKS KIRI BAWAH
+        drawBottomLeftBlock(W, H, unit);
+      }
+
+      function drawPhoto(W, H) {
+        const img = state.photoImg;
+        const imgRatio = img.naturalWidth / img.naturalHeight;
+        const canvasRatio = W / H;
+
+        let drawW, drawH;
+        if (state.fitMode === "cover") {
+          if (imgRatio > canvasRatio) {
+            drawH = H;
+            drawW = H * imgRatio;
+          } else {
+            drawW = W;
+            drawH = W / imgRatio;
+          }
+        } else {
+          // contain / fit
+          if (imgRatio > canvasRatio) {
+            drawW = W;
+            drawH = W / imgRatio;
+          } else {
+            drawH = H;
+            drawW = H * imgRatio;
+          }
+        }
+
+        drawW *= state.zoom;
+        drawH *= state.zoom;
+
+        const x = (W - drawW) / 2 + state.offsetX;
+        const y = (H - drawH) / 2 + state.offsetY;
+
+        ctx.drawImage(img, x, y, drawW, drawH);
+      }
+
+      function drawCornerFrames(W, H, unit) {
+        const margin = 36 * unit;
+        const len = 76 * unit;
+        const strokeW = Math.max(2, 3 * unit);
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+        ctx.lineWidth = strokeW;
+        ctx.lineCap = "square";
+
+        // Kiri Atas
+        ctx.beginPath();
+        ctx.moveTo(margin, margin + len);
+        ctx.lineTo(margin, margin);
+        ctx.lineTo(margin + len, margin);
+        ctx.stroke();
+
+        // Kanan Bawah
+        ctx.beginPath();
+        ctx.moveTo(W - margin, H - margin - len);
+        ctx.lineTo(W - margin, H - margin);
+        ctx.lineTo(W - margin - len, H - margin);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawTopWatermark(W, H, unit) {
+        const padX = 48 * unit;
+        const padY = 44 * unit;
+        const titleSize = Math.round(52 * unit * state.textSize);
+        const subSize = Math.round(28 * unit * state.textSize);
+
+        ctx.save();
+        if (state.textShadow) {
+          ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+          ctx.shadowBlur = 10 * unit;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 2 * unit;
+        }
+
+        // Judul dengan aksen kuning di 4 huruf pertama (atau setengah kata) seperti "Timemark"
+        const title = state.wmTitle.trim() || "Timemark";
+        const splitIdx = title.toLowerCase().startsWith("time") ? 4 : Math.ceil(title.length / 2);
+        const part1 = title.slice(0, splitIdx);
+        const part2 = title.slice(splitIdx);
+
+        ctx.font = `800 ${titleSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        ctx.textBaseline = "top";
+        ctx.textAlign = "right";
+
+        const w2 = ctx.measureText(part2).width;
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillText(part2, W - padX, padY);
+
+        ctx.fillStyle = state.accentColor;
+        ctx.fillText(part1, W - padX - w2, padY);
+
+        // Subjudul
+        if (state.wmSub.trim()) {
+          ctx.font = `500 ${subSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+          ctx.fillText(state.wmSub.trim(), W - padX, padY + titleSize + 8 * unit);
+        }
+
+        ctx.restore();
+      }
+
+      function drawSideWatermark(W, H, unit) {
+        const code = state.verifyCode.trim();
+        const label = state.verifyText.trim();
+        const combined = [code, label].filter(Boolean).join("   ");
+        if (!combined) return;
+
+        const fontSize = Math.round(24 * unit);
+        const rightMargin = 32 * unit;
+
+        ctx.save();
+        ctx.translate(W - rightMargin, H / 2);
+        ctx.rotate(-Math.PI / 2);
+
+        if (state.textShadow) {
+          ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+          ctx.shadowBlur = 8 * unit;
+        }
+
+        ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`© ${combined}`, 0, 0);
+
+        ctx.restore();
+      }
+
+      function drawBottomLeftBlock(W, H, unit) {
+        const padLeft = 48 * unit;
+        const padBottom = 46 * unit;
+        const textScale = state.textSize;
+
+        const dateStr = state.useCustomDate
+          ? state.customDateText
+          : formatTanggalID(state.dateTimeValue);
+
+        const locLines = state.locationText
+          .split("\n")
+          .map(l => l.trim())
+          .filter(Boolean);
+
+        const coordStr = state.showCoords ? getFormattedCoordText() : "";
+
+        const dateSize = Math.round(46 * unit * textScale);
+        const locSize = Math.round(40 * unit * textScale);
+        const coordSize = Math.round(33 * unit * textScale);
+        const dateLineH = dateSize * 1.25;
+        const locLineH = locSize * 1.25;
+        const coordLineH = coordSize * 1.3;
+        const gapDateLoc = 14 * unit * textScale;
+        const gapLocCoord = 10 * unit * textScale;
+
+        const totalTextHeight =
+          (dateStr ? dateLineH : 0) +
+          (dateStr && locLines.length > 0 ? gapDateLoc : 0) +
+          locLines.length * locLineH +
+          (coordStr ? (locLines.length > 0 || dateStr ? gapLocCoord : 0) + coordLineH : 0);
+
+        const textStartY = H - padBottom - totalTextHeight;
+        const barW = Math.max(4, 9 * unit);
+        const barGap = 24 * unit;
+        const textX = state.showAccentBar ? padLeft + barW + barGap : padLeft;
+
+        // 1. Garis Aksen Vertikal
+        if (state.showAccentBar && totalTextHeight > 0) {
+          ctx.save();
+          ctx.fillStyle = state.accentColor;
+          ctx.beginPath();
+          ctx.roundRect(padLeft, textStartY + 4 * unit, barW, totalTextHeight - 6 * unit, 4 * unit);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 2. Teks Tanggal, Lokasi & Koordinat
+        ctx.save();
+        if (state.textShadow) {
+          ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+          ctx.shadowBlur = 12 * unit;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 2 * unit;
+        }
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#FFFFFF";
+
+        let curY = textStartY;
+        if (dateStr) {
+          ctx.font = `600 ${dateSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+          ctx.fillText(dateStr, textX, curY);
+          curY += dateLineH + gapDateLoc;
+        }
+
+        ctx.font = `500 ${locSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        locLines.forEach((line) => {
+          ctx.fillText(line, textX, curY);
+          curY += locLineH;
+        });
+
+        if (coordStr) {
+          curY += gapLocCoord;
+          let drawX = textX;
+          if (state.coordPrefix === "pin") {
+            const pinR = coordSize * 0.28;
+            const pinCx = textX + pinR * 1.1;
+            const pinCy = curY + coordSize * 0.36;
+            ctx.save();
+            ctx.fillStyle = state.accentColor;
+            ctx.beginPath();
+            ctx.arc(pinCx, pinCy, pinR, Math.PI, 0, false);
+            ctx.lineTo(pinCx, pinCy + pinR * 1.8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "#141417";
+            ctx.beginPath();
+            ctx.arc(pinCx, pinCy, pinR * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            drawX = textX + pinR * 3.1;
+          }
+          ctx.font = `500 ${coordSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+          ctx.fillText(coordStr, drawX, curY);
+        }
+        ctx.restore();
+
+        // 3. Logo Lembaga (di atas blok teks)
+        if (state.showLogo) {
+          const logoDiameter = 210 * unit * state.logoSize;
+          const logoX = padLeft;
+          const logoY = textStartY - logoDiameter - 36 * unit;
+          drawLogo(logoX, logoY, logoDiameter, unit);
+        }
+      }
+
+      function drawLogo(x, y, size, unit) {
+        const cx = x + size / 2;
+        const cy = y + size / 2;
+        const r = size / 2;
+
+        ctx.save();
+        if (state.logoShape === "circle-white") {
+          // Bayangan halus pada stempel putih
+          ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+          ctx.shadowBlur = 16 * unit;
+          ctx.shadowOffsetY = 4 * unit;
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.shadowColor = "transparent";
+        }
+
+        if (state.logoImg) {
+          const padding = state.logoShape === "circle-white" ? size * 0.08 : 0;
+          const maxBox = size - padding * 2;
+          const img = state.logoImg;
+          const ratio = img.naturalWidth / img.naturalHeight;
+          let dw = maxBox;
+          let dh = maxBox;
+          if (ratio > 1) {
+            dh = maxBox / ratio;
+          } else {
+            dw = maxBox * ratio;
+          }
+
+          if (state.logoShape === "circle-white") {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r - padding * 0.3, 0, Math.PI * 2);
+            ctx.clip();
+          }
+
+          ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+        } else {
+          // Placeholder logo stempel sederhana jika user belum mengunggah logo
+          ctx.strokeStyle = state.logoShape === "circle-white" ? "#1e3a8a" : "rgba(255,255,255,0.85)";
+          ctx.lineWidth = Math.max(2, 4 * unit);
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 0.86, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = state.logoShape === "circle-white" ? "#1e3a8a" : "rgba(255,255,255,0.9)";
+          ctx.font = `700 ${Math.round(size * 0.12)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("LOGO", cx, cy - size * 0.06);
+          ctx.font = `500 ${Math.round(size * 0.085)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.fillText("LEMBAGA", cx, cy + size * 0.09);
+        }
+
+        ctx.restore();
+      }
+
+      /* =========================================
+         5. EVENT HANDLERS & INTERAKSI
+         ========================================= */
+      // Upload Foto
+      el.photoDropzone.addEventListener("click", () => el.photoInput.click());
+      el.photoInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        readImageFile(file, (img) => {
+          state.photoImg = img;
+          state.grayBg = false;
+          el.toggleGrayBg.checked = false;
+          state.offsetX = 0;
+          state.offsetY = 0;
+          state.zoom = 1;
+          el.rangeZoom.value = 100;
+          el.valZoom.textContent = "100%";
+          el.dropzoneText.textContent = file.name;
+          el.btnClearPhoto.style.display = "inline-flex";
+          updateCanvasDimensions();
+          render();
+          showToast("Foto berhasil dimuat!");
+        });
+      });
+
+      // Drag & Drop Foto
+      ["dragenter", "dragover"].forEach((evt) => {
+        el.photoDropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.photoDropzone.classList.add("dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach((evt) => {
+        el.photoDropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.photoDropzone.classList.remove("dragover");
+        });
+      });
+      el.photoDropzone.addEventListener("drop", (e) => {
+        const file = e.dataTransfer.files[0];
+        if (!file) return;
+        readImageFile(file, (img) => {
+          state.photoImg = img;
+          state.grayBg = false;
+          el.toggleGrayBg.checked = false;
+          state.offsetX = 0;
+          state.offsetY = 0;
+          el.dropzoneText.textContent = file.name;
+          el.btnClearPhoto.style.display = "inline-flex";
+          updateCanvasDimensions();
+          render();
+          showToast("Foto berhasil dimuat!");
+        });
+      });
+
+      el.btnClearPhoto.addEventListener("click", () => {
+        state.photoImg = null;
+        state.grayBg = true;
+        el.toggleGrayBg.checked = true;
+        el.photoInput.value = "";
+        el.dropzoneText.textContent = "Klik atau seret foto ke sini";
+        el.btnClearPhoto.style.display = "none";
+        if (state.ratio === "original") {
+          setRatio("4:3");
+        } else {
+          render();
+        }
+      });
+
+      el.toggleGrayBg.addEventListener("change", (e) => {
+        state.grayBg = e.target.checked;
+        render();
+      });
+
+      el.btnFitCover.addEventListener("click", () => {
+        state.fitMode = "cover";
+        el.btnFitCover.classList.add("active");
+        el.btnFitContain.classList.remove("active");
+        render();
+      });
+
+      el.btnFitContain.addEventListener("click", () => {
+        state.fitMode = "contain";
+        el.btnFitContain.classList.add("active");
+        el.btnFitCover.classList.remove("active");
+        render();
+      });
+
+      el.rangeZoom.addEventListener("input", (e) => {
+        state.zoom = e.target.value / 100;
+        el.valZoom.textContent = `${e.target.value}%`;
+        render();
+      });
+
+      el.btnCenterPhoto.addEventListener("click", () => {
+        state.offsetX = 0;
+        state.offsetY = 0;
+        render();
+      });
+
+      // Drag foto langsung di atas kanvas
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
+
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY
+        };
+      }
+
+      canvas.addEventListener("mousedown", (e) => {
+        if (state.grayBg || !state.photoImg) return;
+        isDragging = true;
+        const pt = getCanvasPoint(e);
+        startX = pt.x - state.offsetX;
+        startY = pt.y - state.offsetY;
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+        const pt = getCanvasPoint(e);
+        state.offsetX = pt.x - startX;
+        state.offsetY = pt.y - startY;
+        render();
+      });
+      window.addEventListener("mouseup", () => { isDragging = false; });
+
+      // Touch drag untuk HP
+      canvas.addEventListener("touchstart", (e) => {
+        if (state.grayBg || !state.photoImg) return;
+        isDragging = true;
+        const pt = getCanvasPoint(e);
+        startX = pt.x - state.offsetX;
+        startY = pt.y - state.offsetY;
+      }, { passive: true });
+      window.addEventListener("touchmove", (e) => {
+        if (!isDragging) return;
+        const pt = getCanvasPoint(e);
+        state.offsetX = pt.x - startX;
+        state.offsetY = pt.y - startY;
+        render();
+      }, { passive: true });
+      window.addEventListener("touchend", () => { isDragging = false; });
+
+      // Rasio Aspek
+      function setRatio(ratio) {
+        state.ratio = ratio;
+        document.querySelectorAll(".ratio-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.ratio === ratio);
+        });
+        updateCanvasDimensions();
+        render();
+      }
+      el.ratioGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest(".ratio-btn");
+        if (!btn) return;
+        setRatio(btn.dataset.ratio);
+      });
+
+      // Logo Lembaga
+      el.toggleLogo.addEventListener("change", (e) => {
+        state.showLogo = e.target.checked;
+        render();
+      });
+      el.btnUploadLogo.addEventListener("click", () => el.logoInput.click());
+      el.logoInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        readImageFile(file, (img) => {
+          state.logoImg = img;
+          state.showLogo = true;
+          el.toggleLogo.checked = true;
+          render();
+          showToast("Logo lembaga berhasil diunggah!");
+        });
+      });
+      el.btnRemoveLogo.addEventListener("click", () => {
+        state.logoImg = null;
+        el.logoInput.value = "";
+        render();
+        showToast("Logo direset ke placeholder.");
+      });
+      el.logoShape.addEventListener("change", (e) => {
+        state.logoShape = e.target.value;
+        render();
+      });
+      el.rangeLogoSize.addEventListener("input", (e) => {
+        state.logoSize = e.target.value / 100;
+        el.valLogoSize.textContent = `${e.target.value}%`;
+        render();
+      });
+
+      // Waktu, Tanggal & Lokasi
+      el.inputDateTime.addEventListener("input", (e) => {
+        state.dateTimeValue = e.target.value;
+        render();
+      });
+      el.btnNowTime.addEventListener("click", () => {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const val = `${y}-${m}-${d}T${hh}:${mm}`;
+        state.dateTimeValue = val;
+        el.inputDateTime.value = val;
+        state.useCustomDate = false;
+        el.toggleCustomDate.checked = false;
+        el.inputCustomDate.disabled = true;
+        render();
+        showToast("Waktu diperbarui ke sekarang!");
+      });
+      el.toggleCustomDate.addEventListener("change", (e) => {
+        state.useCustomDate = e.target.checked;
+        el.inputCustomDate.disabled = !state.useCustomDate;
+        if (state.useCustomDate && !el.inputCustomDate.value) {
+          el.inputCustomDate.value = formatTanggalID(state.dateTimeValue);
+          state.customDateText = el.inputCustomDate.value;
+        }
+        render();
+      });
+      el.inputCustomDate.addEventListener("input", (e) => {
+        state.customDateText = e.target.value;
+        render();
+      });
+      el.inputLocation.addEventListener("input", (e) => {
+        state.locationText = e.target.value;
+        render();
+      });
+
+      // Titik Koordinat Manual & GPS
+      el.toggleCoords.addEventListener("change", (e) => {
+        state.showCoords = e.target.checked;
+        render();
+      });
+      el.inputLat.addEventListener("input", (e) => {
+        state.lat = e.target.value;
+        render();
+      });
+      el.inputLng.addEventListener("input", (e) => {
+        state.lng = e.target.value;
+        render();
+      });
+      el.coordFormat.addEventListener("change", (e) => {
+        state.coordFormat = e.target.value;
+        render();
+      });
+      el.coordPrefix.addEventListener("change", (e) => {
+        state.coordPrefix = e.target.value;
+        render();
+      });
+      el.btnToggleFormat.addEventListener("click", () => {
+        state.coordFormat = state.coordFormat === "decimal" ? "dms" : "decimal";
+        el.coordFormat.value = state.coordFormat;
+        render();
+        showToast(`Format koordinat diubah ke ${state.coordFormat.toUpperCase()}.`);
+      });
+      el.btnGetGPS.addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          showToast("Browser tidak mendukung fitur GPS.");
+          return;
+        }
+        showToast("Mengambil titik koordinat GPS...");
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const latVal = pos.coords.latitude.toFixed(6);
+            const lngVal = pos.coords.longitude.toFixed(6);
+            state.lat = latVal;
+            state.lng = lngVal;
+            el.inputLat.value = latVal;
+            el.inputLng.value = lngVal;
+            state.showCoords = true;
+            el.toggleCoords.checked = true;
+            render();
+            showToast("Koordinat GPS berhasil diambil!");
+          },
+          () => {
+            showToast("Gagal mengambil GPS. Pastikan izin lokasi aktif.");
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+      el.toggleAccentBar.addEventListener("change", (e) => {
+        state.showAccentBar = e.target.checked;
+        render();
+      });
+      el.accentColor.addEventListener("input", (e) => {
+        state.accentColor = e.target.value;
+        render();
+      });
+      el.rangeTextSize.addEventListener("input", (e) => {
+        state.textSize = e.target.value / 100;
+        el.valTextSize.textContent = `${e.target.value}%`;
+        render();
+      });
+      el.toggleTextShadow.addEventListener("change", (e) => {
+        state.textShadow = e.target.checked;
+        render();
+      });
+
+      // Watermark & Bingkai
+      el.toggleTopWatermark.addEventListener("change", (e) => {
+        state.showTopWm = e.target.checked;
+        render();
+      });
+      el.inputWmTitle.addEventListener("input", (e) => {
+        state.wmTitle = e.target.value;
+        render();
+      });
+      el.inputWmSub.addEventListener("input", (e) => {
+        state.wmSub = e.target.value;
+        render();
+      });
+      el.toggleSideWatermark.addEventListener("change", (e) => {
+        state.showSideWm = e.target.checked;
+        render();
+      });
+      el.inputVerifyCode.addEventListener("input", (e) => {
+        state.verifyCode = e.target.value;
+        render();
+      });
+      el.btnRandomCode.addEventListener("click", () => {
+        const code = generateVerifyCode(14);
+        state.verifyCode = code;
+        el.inputVerifyCode.value = code;
+        render();
+      });
+      el.inputVerifyText.addEventListener("input", (e) => {
+        state.verifyText = e.target.value;
+        render();
+      });
+      el.toggleCornerFrame.addEventListener("change", (e) => {
+        state.showCornerFrame = e.target.checked;
+        render();
+      });
+
+      // Kualitas & Download JPG
+      el.rangeQuality.addEventListener("input", (e) => {
+        state.jpgQuality = e.target.value / 100;
+        el.valQuality.textContent = `${e.target.value}%`;
+      });
+
+      el.btnDownload.addEventListener("click", () => {
+        render();
+        const now = state.dateTimeValue ? new Date(state.dateTimeValue) : new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const filename = `timestamp_${y}${m}${d}_${hh}${mm}.jpg`;
+
+        try {
+          const dataUrl = canvas.toDataURL("image/jpeg", state.jpgQuality);
+          const link = document.createElement("a");
+          link.download = filename;
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast(`Berhasil mengunduh ${filename}`);
+        } catch (err) {
+          showToast("Gagal mengekspor gambar.");
+          console.error(err);
+        }
+      });
+
+      // Reset Default
+      el.btnReset.addEventListener("click", () => {
+        state.photoImg = null;
+        state.grayBg = true;
+        state.fitMode = "cover";
+        state.zoom = 1;
+        state.offsetX = 0;
+        state.offsetY = 0;
+        state.ratio = "4:3";
+        state.logoImg = null;
+        state.showLogo = true;
+        state.logoShape = "circle-white";
+        state.logoSize = 1;
+        state.dateTimeValue = "2026-12-18T10:26";
+        state.useCustomDate = false;
+        state.customDateText = "Jumat, 18 Desember 2026 10:26";
+        state.locationText = DEFAULT_LOCATION;
+        state.showCoords = true;
+        state.lat = "-5.134567";
+        state.lng = "120.268123";
+        state.coordFormat = "decimal";
+        state.coordPrefix = "pin";
+        state.showAccentBar = true;
+        state.accentColor = "#F5C518";
+        state.textSize = 1;
+        state.textShadow = true;
+        state.showTopWm = true;
+        state.wmTitle = "Timemark";
+        state.wmSub = "Foto 100% akurat";
+        state.showSideWm = true;
+        state.verifyCode = "KPN4WPYUHNUMCH";
+        state.verifyText = "Timemark Verified";
+        state.showCornerFrame = true;
+        state.jpgQuality = 0.92;
+
+        // Sinkronisasi UI
+        el.photoInput.value = "";
+        el.logoInput.value = "";
+        el.dropzoneText.textContent = "Klik atau seret foto ke sini";
+        el.btnClearPhoto.style.display = "none";
+        el.toggleGrayBg.checked = true;
+        el.btnFitCover.classList.add("active");
+        el.btnFitContain.classList.remove("active");
+        el.rangeZoom.value = 100;
+        el.valZoom.textContent = "100%";
+        el.toggleLogo.checked = true;
+        el.logoShape.value = "circle-white";
+        el.rangeLogoSize.value = 100;
+        el.valLogoSize.textContent = "100%";
+        el.inputDateTime.value = state.dateTimeValue;
+        el.toggleCustomDate.checked = false;
+        el.inputCustomDate.disabled = true;
+        el.inputCustomDate.value = state.customDateText;
+        el.inputLocation.value = DEFAULT_LOCATION;
+        el.toggleCoords.checked = true;
+        el.inputLat.value = state.lat;
+        el.inputLng.value = state.lng;
+        el.coordFormat.value = state.coordFormat;
+        el.coordPrefix.value = state.coordPrefix;
+        el.toggleAccentBar.checked = true;
+        el.accentColor.value = "#F5C518";
+        el.rangeTextSize.value = 100;
+        el.valTextSize.textContent = "100%";
+        el.toggleTextShadow.checked = true;
+        el.toggleTopWatermark.checked = true;
+        el.inputWmTitle.value = state.wmTitle;
+        el.inputWmSub.value = state.wmSub;
+        el.toggleSideWatermark.checked = true;
+        el.inputVerifyCode.value = state.verifyCode;
+        el.inputVerifyText.value = state.verifyText;
+        el.toggleCornerFrame.checked = true;
+        el.rangeQuality.value = 92;
+        el.valQuality.textContent = "92%";
+
+        setRatio("4:3");
+        showToast("Pengaturan dikembalikan ke default.");
+      });
+
+      /* =========================================
+         6. INISIALISASI AWAL
+         ========================================= */
+      el.inputDateTime.value = state.dateTimeValue;
+      updateCanvasDimensions();
+      render();
+
+      // Registrasi Service Worker untuk PWA / APK
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch((err) => {
+            console.warn("Service worker gagal terdaftar:", err);
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
