@@ -1,9 +1,11 @@
-const CACHE_NAME = "timestampcam-v1";
+const CACHE_NAME = "timestampcam-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icon.svg"
+  "./icon.svg",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 // Install: simpan aset utama ke cache agar bisa jalan offline
